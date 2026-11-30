@@ -1068,15 +1068,19 @@ $(
 		/sbin/sysctl -p
 		;;
 	d6) bash <(curl -LSs "https://raw.githubusercontent.com/HelloWorldWinning/vps/main/wg_d/wireguard_docker_startup_65506.sh") ;;
+		########wg)
+		########	wg-quick down wg0
+		########	wg-quick down wg1
+		########	wg-quick down wg2
+		########	fix_wg_ipv6_RTNETLINK
+		########	eval $wg
+		########	bash <(curl -Ls https://raw.githubusercontent.com/HelloWorldWinning/vps/main/wgiptabels.sh)
+		########	bash <(curl -sL https://raw.githubusercontent.com/HelloWorldWinning/vps/main/ip_forwarding.sh)
+		########	/sbin/sysctl -p
+		########	;;
 	wg)
-		wg-quick down wg0
-		wg-quick down wg1
-		wg-quick down wg2
-		fix_wg_ipv6_RTNETLINK
-		eval $wg
-		bash <(curl -Ls https://raw.githubusercontent.com/HelloWorldWinning/vps/main/wgiptabels.sh)
-		bash <(curl -sL https://raw.githubusercontent.com/HelloWorldWinning/vps/main/ip_forwarding.sh)
-		/sbin/sysctl -p
+		bash <(curl -fsSL https://raw.githubusercontent.com/HelloWorldWinning/vps/main/wg_setup.sh)
+		bash <(curl -fsSL https://raw.githubusercontent.com/HelloWorldWinning/vps/main/iptables_55000_rules.sh)
 		;;
 	6)
 		wg-quick down wg0

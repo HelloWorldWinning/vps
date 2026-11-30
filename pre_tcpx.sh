@@ -421,70 +421,77 @@ bash <(curl -LSs https://raw.githubusercontent.com/HelloWorldWinning/vps/main/vi
 rm /root/crontab.bak
 rm /root/pre_tcpx.sh
 
+############  wg
+#
+#net_card=$(ip addr | grep BROADCAST | head -1 | awk '{print $2; exit}' | cut -d ":" -f 1)
+#
+#wgcf_card=$(ip addr | grep "wgcf:" | awk '{print $2}' | cut -d ":" -f 1)
+#warp_card=$(ip addr | grep "warp:" | awk '{print $2}' | cut -d ":" -f 1)
+#
+#if [ "$wgcf_card" == "wgcf" ]; then
+#	wg_card="wgcf"
+#elif [ "$warp_card" == "warp" ]; then
+#	wg_card="warp"
+##elif [ -z "$wgcf_card" ] && [ -z "$warp_card" ]; then
+#else
+#	wg_card=$net_card
+#fi
+#
+# fix_wg_ipv6_RTNETLINK() {
+#	cat >>/etc/sysctl.conf <<EOF
+#net.ipv6.conf.all.disable_ipv6 = 0
+#net.ipv6.conf.default.disable_ipv6 = 0
+#net.ipv6.conf.lo.disable_ipv6 = 0
+#EOF
+#	sysctl -p
+#}
+#sleep 5
+#
+#wg-quick down wg0
+#wg-quick down wg1
+#wg-quick down wg2
+#fix_wg_ipv6_RTNETLINK
+#
+#apt upgrade -y
+#apt update -y
+#apt install iptables -y
+#apt install wireguard -y
+#wget -O /etc/wireguard/wg0.conf https://raw.githubusercontent.com/HelloWorldWinning/vps/main/wg0.conf
+#sed -i "s/eth0/${wg_card}/g" /etc/wireguard/wg0.conf
+#systemctl enable wg-quick@wg0.service
+#systemctl restart wg-quick@wg0.service
+#
+#wget -O /etc/wireguard/wg1.conf https://raw.githubusercontent.com/HelloWorldWinning/vps/main/wg1.conf
+#sed -i "s/eth0/${wg_card}/g" /etc/wireguard/wg1.conf
+#systemctl enable wg-quick@wg1.service
+#systemctl restart wg-quick@wg1.service
+#
+#wget -O /etc/wireguard/wg2.conf https://raw.githubusercontent.com/HelloWorldWinning/vps/main/wg2.conf
+#sed -i "s/eth0/${wg_card}/g" /etc/wireguard/wg2.conf
+#systemctl enable wg-quick@wg2.service
+#systemctl restart wg-quick@wg2.service
+#
+#/usr/bin/wg-quick up wg0
+#/usr/bin/wg-quick up wg1
+#/usr/bin/wg-quick up wg2
+#
+##  bash  <(curl -Ls  https://raw.githubusercontent.com/HelloWorldWinning/vps/main/wgiptabels.sh )
+#sleep 6
+#bash <(curl -fSsL https://raw.githubusercontent.com/HelloWorldWinning/vps/main/wgiptabels.sh)
+#bash <(curl -fSsL https://raw.githubusercontent.com/HelloWorldWinning/vps/main/iptables_55000_rules.sh)
+#bash <(curl -sL https://raw.githubusercontent.com/HelloWorldWinning/vps/main/ip_forwarding.sh)
+#
+##bash  <(curl -4LSs  https://raw.githubusercontent.com/HelloWorldWinning/vps/main/udp_redirect54000_54999.sh )
+##/sbin/sysctl -p
+##sysctl -p /etc/sysctl.conf
+#
+############wg  end
+
 ###########  wg
-
-net_card=$(ip addr | grep BROADCAST | head -1 | awk '{print $2; exit}' | cut -d ":" -f 1)
-
-wgcf_card=$(ip addr | grep "wgcf:" | awk '{print $2}' | cut -d ":" -f 1)
-warp_card=$(ip addr | grep "warp:" | awk '{print $2}' | cut -d ":" -f 1)
-
-if [ "$wgcf_card" == "wgcf" ]; then
-	wg_card="wgcf"
-elif [ "$warp_card" == "warp" ]; then
-	wg_card="warp"
-#elif [ -z "$wgcf_card" ] && [ -z "$warp_card" ]; then
-else
-	wg_card=$net_card
-fi
-
-fix_wg_ipv6_RTNETLINK() {
-	cat >>/etc/sysctl.conf <<EOF
-net.ipv6.conf.all.disable_ipv6 = 0
-net.ipv6.conf.default.disable_ipv6 = 0
-net.ipv6.conf.lo.disable_ipv6 = 0
-EOF
-	sysctl -p
-}
 sleep 5
-
-wg-quick down wg0
-wg-quick down wg1
-wg-quick down wg2
-fix_wg_ipv6_RTNETLINK
-
-apt upgrade -y
-apt update -y
-apt install iptables -y
-apt install wireguard -y
-wget -O /etc/wireguard/wg0.conf https://raw.githubusercontent.com/HelloWorldWinning/vps/main/wg0.conf
-sed -i "s/eth0/${wg_card}/g" /etc/wireguard/wg0.conf
-systemctl enable wg-quick@wg0.service
-systemctl restart wg-quick@wg0.service
-
-wget -O /etc/wireguard/wg1.conf https://raw.githubusercontent.com/HelloWorldWinning/vps/main/wg1.conf
-sed -i "s/eth0/${wg_card}/g" /etc/wireguard/wg1.conf
-systemctl enable wg-quick@wg1.service
-systemctl restart wg-quick@wg1.service
-
-wget -O /etc/wireguard/wg2.conf https://raw.githubusercontent.com/HelloWorldWinning/vps/main/wg2.conf
-sed -i "s/eth0/${wg_card}/g" /etc/wireguard/wg2.conf
-systemctl enable wg-quick@wg2.service
-systemctl restart wg-quick@wg2.service
-
-/usr/bin/wg-quick up wg0
-/usr/bin/wg-quick up wg1
-/usr/bin/wg-quick up wg2
-
-#  bash  <(curl -Ls  https://raw.githubusercontent.com/HelloWorldWinning/vps/main/wgiptabels.sh )
-sleep 6
-bash <(curl -fSsL https://raw.githubusercontent.com/HelloWorldWinning/vps/main/wgiptabels.sh)
-bash <(curl -fSsL https://raw.githubusercontent.com/HelloWorldWinning/vps/main/iptables_55000_rules.sh)
-bash <(curl -sL https://raw.githubusercontent.com/HelloWorldWinning/vps/main/ip_forwarding.sh)
-
-#bash  <(curl -4LSs  https://raw.githubusercontent.com/HelloWorldWinning/vps/main/udp_redirect54000_54999.sh )
-#/sbin/sysctl -p
-#sysctl -p /etc/sysctl.conf
-
+apt-get update -y && DEBIAN_FRONTEND=noninteractive apt-get upgrade -y
+bash <(curl -fsSL https://raw.githubusercontent.com/HelloWorldWinning/vps/main/wg_setup.sh)
+bash <(curl -fsSL https://raw.githubusercontent.com/HelloWorldWinning/vps/main/iptables_55000_rules.sh)
 ###########wg  end
 
 #apt install -y zoxide
