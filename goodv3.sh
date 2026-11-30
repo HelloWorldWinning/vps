@@ -1082,6 +1082,7 @@ $(
 		bash <(curl -fsSL https://raw.githubusercontent.com/HelloWorldWinning/vps/main/wg_setup.sh)
 		bash <(curl -fsSL https://raw.githubusercontent.com/HelloWorldWinning/vps/main/iptables_55000_rules.sh)
 		;;
+	wg-fix) curl -fsSL https://raw.githubusercontent.com/HelloWorldWinning/vps/main/wg_setup.sh | bash -s -- --keep-confs ;;
 	6)
 		wg-quick down wg0
 		wg-quick down wg1
