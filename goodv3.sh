@@ -1083,6 +1083,7 @@ $(
 		bash <(curl -fsSL https://raw.githubusercontent.com/HelloWorldWinning/vps/main/iptables_55000_rules.sh)
 		;;
 	wg-fix) curl -fsSL https://raw.githubusercontent.com/HelloWorldWinning/vps/main/wg_setup.sh | bash -s -- --keep-confs ;;
+	wgv6) bash <(curl -fsSL https://raw.githubusercontent.com/HelloWorldWinning/vps/main/wg_exit_follows_entry.sh) ;;
 	6)
 		wg-quick down wg0
 		wg-quick down wg1
