@@ -1533,6 +1533,7 @@ https://zhile.one/archives/1404.html
 	naive_cli) bash <(curl -LSs https://raw.githubusercontent.com/HelloWorldWinning/vps/main/naive_systemctl_maneger.sh) ;;
 	8443_cli) bash <(curl -LSs https://raw.githubusercontent.com/HelloWorldWinning/vps/main/naive_systemctl_maneger.sh) ;;
 	8443) bash <(curl -LSs https://raw.githubusercontent.com/HelloWorldWinning/vps/main/naive_8443_docker.sh) ;;
+	naive) bash <(curl -LSs https://raw.githubusercontent.com/HelloWorldWinning/vps/main/naive_8443_docker.sh) ;;
 	singbox) bash <(curl -LSs https://raw.githubusercontent.com/HelloWorldWinning/vps/main/singbox_manager.sh) ;;
 	qb) bash <(curl -LSs https://raw.githubusercontent.com/HelloWorldWinning/vps/main/qBittorrent_File_Browser_install.sh) ;;
 	16080) bash <(curl -LSs https://raw.githubusercontent.com/HelloWorldWinning/vps/main/qBittorrent_File_Browser_install.sh) ;;

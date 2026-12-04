@@ -393,8 +393,6 @@ EOF
 ### compose v2 install
 #bash <(curl -4LSs https://raw.githubusercontent.com/HelloWorldWinning/vps/main/install_docker_compose_v2_claude.sh )
 
-bash <(curl -sL https://raw.githubusercontent.com/HelloWorldWinning/vps/main/tmux_d/tmux_install.sh)
-
 # Define the unique identifier
 unique_id_bashrc="echo_To_bashrc_txt_unique_id_bashrc"
 
@@ -833,4 +831,5 @@ echo "---- zram configuration finished ----"
 
 (export XDG_CACHE_HOME=$HOME/.cache/oh-my-posh && export OMP_CACHE_DIR=$HOME/.oh-my-posh/cache) && (curl -s https://raw.githubusercontent.com/HelloWorldWinning/vps/main/ohmyposh.sh | bash -s)
 
+bash <(curl -sL https://raw.githubusercontent.com/HelloWorldWinning/vps/main/tmux_d/tmux_install.sh)
 reboot

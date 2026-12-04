@@ -472,8 +472,8 @@ do_install() {
 	fi
 
 	IMAGE="$DEFAULT_IMAGE"
-	read -rp "Enable UDP-over-TCP image (latest-uot)? [y/N]: " a
-	case "$a" in y | Y) IMAGE="pocat/naiveproxy:latest-uot" ;; esac
+	########read -rp "Enable UDP-over-TCP image (latest-uot)? [y/N]: " a
+	########case "$a" in y | Y) IMAGE="pocat/naiveproxy:latest-uot" ;; esac
 
 	pick_domain || {
 		pause
