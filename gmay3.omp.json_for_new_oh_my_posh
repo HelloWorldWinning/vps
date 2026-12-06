@@ -5,6 +5,12 @@
       "type": "prompt",
       "alignment": "left",
       "segments": [
+	      {
+  "type": "text",
+  "style": "plain",
+  "foreground": "#a803a8",
+  "template": "<b>{{ printf \"%c\" (randInt 19904 19968) }} </b>"
+},
         {
           "type": "path",
           "style": "powerline",
@@ -35,7 +41,7 @@
             "folder_icon": "",
             "style": "full"
           },
-          "template": "       <i>{{ .Env.POSH_DIR_PARENT }}</i><b>{{ .Env.POSH_DIR_BASE }}</b><b>      {{ .Env.POSH_DIR_COUNT }}      </b> <#988999>{{ .Env.POSH_DIR_FLAG }}{{ .UserName }}</>",
+          "template": "     <i>{{ .Env.POSH_DIR_PARENT }}</i><b>{{ .Env.POSH_DIR_BASE }}</b><b>      {{ .Env.POSH_DIR_COUNT }}      </b> <#988999>{{ .Env.POSH_DIR_FLAG }}{{ .UserName }}</>",
           "foreground": "#c42570",
           "powerline_symbol": "",
           "background": "transparent",
@@ -110,15 +116,15 @@
       "type": "prompt",
       "alignment": "left",
       "segments": [
-        {
-          "properties": {
-            "cache_duration": "none"
-          },
-          "template": "<b>{{ $w := .CurrentDate | date \"Monday\" }}{{ $p := sub 9 (len $w) }}{{ printf \"%*s%s%*s\" (div $p 2) \"\" $w (sub $p (div $p 2)) \"\" }} {{ .CurrentDate | date \"02 PM 03:04\" }}   </b>",
-          "foreground": "#a803a8",
-          "type": "time",
-          "style": "plain"
-        }
+	      {
+  "properties": {
+    "cache_duration": "none"
+  },
+  "template": "<b>{{ .CurrentDate | date \"2006-01-02 03:04 PM Mon\" }}</b> ",
+  "foreground": "#a803a8",
+  "type": "time",
+  "style": "plain"
+}
       ],
       "newline": true
     }

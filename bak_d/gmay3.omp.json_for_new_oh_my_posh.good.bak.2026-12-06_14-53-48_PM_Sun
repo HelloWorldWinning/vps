@@ -1,0 +1,128 @@
+{
+  "$schema": "https://raw.githubusercontent.com/JanDeDobbeleer/oh-my-posh/main/themes/schema.json",
+  "blocks": [
+    {
+      "type": "prompt",
+      "alignment": "left",
+      "segments": [
+        {
+          "type": "path",
+          "style": "powerline",
+          "powerline_symbol": "",
+          "foreground": "#cccccc",
+          "background": "transparent",
+          "force": true,
+          "template": "      ",
+          "properties": {
+            "cache_duration": "none"
+          }
+        },
+        {
+          "properties": {
+            "cache_duration": "none",
+            "time_format": "Mon 2-1-2006 "
+          },
+          "template": "<b>{{ printf \"%*s%s%*s\" (div (sub 10 (len .HostName)) 2) \"\" .HostName (sub (sub 10 (len .HostName)) (div (sub 10 (len .HostName)) 2)) \"\" }}</b>",
+          "foreground": "#ffffff",
+          "powerline_symbol": "",
+          "background": "#65000B",
+          "type": "path",
+          "style": "powerline"
+        },
+        {
+          "properties": {
+            "cache_duration": "none",
+            "folder_icon": "",
+            "style": "full"
+          },
+          "template": "       <i>{{ .Env.POSH_DIR_PARENT }}</i><b>{{ .Env.POSH_DIR_BASE }}</b><b>      {{ .Env.POSH_DIR_COUNT }}      </b> <#988999>{{ .Env.POSH_DIR_FLAG }}{{ .UserName }}</>",
+          "foreground": "#c42570",
+          "powerline_symbol": "",
+          "background": "transparent",
+          "type": "path",
+          "style": "diamond"
+        },
+        {
+          "properties": {
+            "cache_duration": "none"
+          },
+          "template": "{{ .Env.POSH_PYTHON_INFO }}",
+          "foreground": "#cccccc",
+          "powerline_symbol": "",
+          "background": "#034c99",
+          "type": "text",
+          "style": "powerline"
+        },
+        {
+          "properties": {
+            "cache_duration": "none",
+            "fetch_stash_count": true,
+            "fetch_upstream_icon": true
+          },
+          "template": " {{ .UpstreamIcon }}{{ .HEAD }}{{ if gt .StashCount 0 }}  {{ .StashCount }}{{ end }} ",
+          "foreground": "#000000",
+          "powerline_symbol": "",
+          "background": "#f5f26e",
+          "type": "git",
+          "style": "powerline"
+        },
+        {
+          "properties": {
+            "cache_duration": "none",
+            "time_format": "Mon 2-1-2006 "
+          },
+          "template": "{{ .Env.POSH_WEATHER }}",
+          "foreground": "#bbbbbb",
+          "powerline_symbol": "",
+          "background": "#19381a",
+          "type": "time",
+          "style": "powerline"
+        },
+        {
+          "properties": {
+            "cache_duration": "none"
+          },
+          "template": "  {{ if .PackageManagerIcon }}{{ .PackageManagerIcon }} {{ end }}{{ .Full }} ",
+          "foreground": "#ffffff",
+          "powerline_symbol": "",
+          "background": "#6CA35E",
+          "type": "node",
+          "style": "powerline"
+        },
+        {
+          "properties": {
+            "always_enabled": true,
+            "cache_duration": "none"
+          },
+          "trailing_diamond": "",
+          "template": " ✓",
+          "foreground": "#dddddd",
+          "background": "#2e9599",
+          "type": "status",
+          "style": "diamond",
+          "background_templates": [
+            "{{ if gt .Code 0 }}#f1184c{{ end }}"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "prompt",
+      "alignment": "left",
+      "segments": [
+        {
+          "properties": {
+            "cache_duration": "none"
+          },
+          "template": "<b>{{ $w := .CurrentDate | date \"Monday\" }}{{ $p := sub 9 (len $w) }}{{ printf \"%*s%s%*s\" (div $p 2) \"\" $w (sub $p (div $p 2)) \"\" }} {{ .CurrentDate | date \"02 PM 03:04\" }}   </b>",
+          "foreground": "#a803a8",
+          "type": "time",
+          "style": "plain"
+        }
+      ],
+      "newline": true
+    }
+  ],
+  "version": 3,
+  "final_space": true
+}
