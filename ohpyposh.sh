@@ -226,7 +226,8 @@ fi
 # ----------------------------------------------------------------------------- cron
 LOCK_FILE="/tmp/prompt_update.lock"
 CRON_DATE="*/1 * * * * /usr/bin/flock -n $LOCK_FILE $THEMES/update_prompt_date_DD_Day.sh"
-CRON_WEA="*/30 * * * * curl -sSL $RAW/weather_temperature.sh | bash"
+#CRON_WEA="*/30 * * * * curl -sSL $RAW/weather_temperature.sh | bash"
+CRON_WEA="33 */3 * * * curl -sSL $RAW/weather_temperature.sh | bash"
 
 {
 	crontab -l 2>/dev/null | grep -v 'update_prompt_date_DD_Day.sh' | grep -v 'weather_temperature.sh'
