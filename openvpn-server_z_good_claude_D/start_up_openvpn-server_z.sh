@@ -51,21 +51,75 @@ echo "Using compose command: ${DC}"
 # ---------------------------------------------------------------------------
 # 1. host networking - forwarding + keep the RA-learned IPv6 default route
 # ---------------------------------------------------------------------------
+#
+#    ORDER MATTERS. Every write of net.ipv6.conf.all.forwarding=1 (even when it
+#    is already 1) makes the kernel delete all RA-learned default routes on
+#    interfaces whose OWN accept_ra is not 2. And:
+#      * net.ipv6.conf.all.accept_ra is NOT copied to existing interfaces
+#      * net.ipv6.conf.default.accept_ra only affects interfaces created later
+#    So the uplink (eth0 / ens5 ...) must get accept_ra=2 BY NAME, and BEFORE
+#    forwarding is written. The old version did the opposite: on VPSs whose
+#    IPv6 default route comes from router advertisements, the host silently
+#    lost its IPv6 default route until the next reboot (at boot the sysctls
+#    are applied before any RA arrives, which is why rebooting "fixed" it).
+# ---------------------------------------------------------------------------
 echo "============================================"
 echo "Configuring host sysctls"
 echo "============================================"
-cat >/etc/sysctl.d/99-openvpn-dualstack.conf <<'EOF'
-net.ipv4.ip_forward=1
-net.ipv6.conf.all.forwarding=1
-net.ipv6.conf.default.forwarding=1
-# accept_ra=2 keeps an RA-learned IPv6 default route alive while forwarding is
-# enabled. Without it the kernel ignores RAs and the host can lose IPv6.
-net.ipv6.conf.all.accept_ra=2
-net.ipv6.conf.default.accept_ra=2
-EOF
-sysctl --system >/dev/null 2>&1
+
+route_dev() {
+	# interface of the first default route for address family $1 (4 or 6)
+	ip -"$1" route show default 2>/dev/null |
+		awk '{for (i = 1; i < NF; i++) if ($i == "dev") { print $(i + 1); exit }}'
+}
+route_gw() {
+	ip -6 route show default 2>/dev/null |
+		awk '{for (i = 1; i < NF; i++) if ($i == "via") { print $(i + 1); exit }}'
+}
+
+WAN_DEV=$(route_dev 6)
+[ -n "$WAN_DEV" ] || WAN_DEV=$(route_dev 4)
+WAN6_GW=$(route_gw)
+# sysctl spells a '.' inside an interface name as '/', e.g. eth0.100 -> eth0/100
+WAN_KEY=$(printf '%s' "$WAN_DEV" | tr '.' '/')
+
+echo "  uplink interface             = ${WAN_DEV:-unknown}"
+echo "  IPv6 default gateway (before)= ${WAN6_GW:-none}"
+
+# put the IPv6 default route back if the kernel dropped it
+ensure_v6_default_route() {
+	if [ -n "$WAN6_GW" ] && [ -n "$WAN_DEV" ] && [ -z "$(route_gw)" ]; then
+		echo "  IPv6 default route is gone - restoring: via ${WAN6_GW} dev ${WAN_DEV}"
+		# metric 2048: a fresh RA-learned route (metric 1024) still wins later
+		ip -6 route replace default via "$WAN6_GW" dev "$WAN_DEV" metric 2048
+	fi
+}
+
+# persistent file: accept_ra lines FIRST, forwarding lines LAST
+{
+	echo "# accept_ra=2 must be set before forwarding=1 - see the installer."
+	echo "net.ipv6.conf.all.accept_ra=2"
+	echo "net.ipv6.conf.default.accept_ra=2"
+	[ -n "$WAN_KEY" ] && echo "net.ipv6.conf.${WAN_KEY}.accept_ra=2"
+	echo "net.ipv4.ip_forward=1"
+	echo "net.ipv6.conf.all.forwarding=1"
+	echo "net.ipv6.conf.default.forwarding=1"
+} >/etc/sysctl.d/99-openvpn-dualstack.conf
+
+# apply live in the same order. Not "sysctl --system": that also replays
+# every other sysctl file, and an earlier file that sets forwarding=1 would
+# purge the route again before our accept_ra line is reached.
+sysctl -qw net.ipv6.conf.all.accept_ra=2 net.ipv6.conf.default.accept_ra=2
+[ -n "$WAN_KEY" ] && sysctl -qw "net.ipv6.conf.${WAN_KEY}.accept_ra=2"
+sysctl -qw net.ipv4.ip_forward=1
+sysctl -qw net.ipv6.conf.all.forwarding=1 net.ipv6.conf.default.forwarding=1
+sleep 1
+ensure_v6_default_route
+
 echo "  net.ipv4.ip_forward           = $(sysctl -n net.ipv4.ip_forward)"
 echo "  net.ipv6.conf.all.forwarding  = $(sysctl -n net.ipv6.conf.all.forwarding)"
+[ -n "$WAN_KEY" ] && echo "  net.ipv6.conf.${WAN_DEV}.accept_ra = $(sysctl -n "net.ipv6.conf.${WAN_KEY}.accept_ra")"
+echo "  IPv6 default gateway (after) = $(route_gw)"
 
 # ---------------------------------------------------------------------------
 # 2. docker daemon - ip6tables is what performs NAT66 on the bridge
@@ -120,6 +174,13 @@ if [ "$NEED_DOCKER_RESTART" = "1" ]; then
 	echo "      the UDP/82 OpenVPN stack if it is running here."
 	systemctl restart docker
 	sleep 6
+fi
+# older docker releases write the forwarding sysctl themselves on start
+ensure_v6_default_route
+
+if [ -z "$(route_gw)" ] && [ -z "$(ip -6 route show default 2>/dev/null)" ]; then
+	echo "WARNING: this host has NO IPv6 default route right now."
+	echo "         The container cannot reach IPv6 until the host can."
 fi
 
 # ---------------------------------------------------------------------------
@@ -335,6 +396,8 @@ if [ -n "$CONTAINER_IP6" ]; then
 else
 	echo "  FAIL - the container cannot reach the IPv6 internet."
 	echo "         Clients stay leak-free, but they get no IPv6."
+	echo "         host IPv6 default route : $(ip -6 route show default 2>/dev/null | head -n 1)"
+	echo "         uplink accept_ra        : $([ -n "$WAN_KEY" ] && sysctl -n "net.ipv6.conf.${WAN_KEY}.accept_ra")"
 	echo "         Check, in order:"
 	echo "           1) does the VPS itself have IPv6?   curl -6 https://ifconfig.co"
 	echo "           2) is ip6tables on in the daemon?   cat /etc/docker/daemon.json"
