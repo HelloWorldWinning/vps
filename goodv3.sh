@@ -1568,7 +1568,7 @@ https://zhile.one/archives/1404.html
 	wt0) bash <(curl -LSs https://raw.githubusercontent.com/HelloWorldWinning/vps/main/jupyter-wt0-firewall.sh) ;;
 	zram) bash <(curl -LSs https://raw.githubusercontent.com/HelloWorldWinning/vps/main/install_zram.sh) ;;
 	#g_s) bash <(curl -LSs https://raw.githubusercontent.com/HelloWorldWinning/vps/main/gemini_switcher.sh) ;;
-	gss) curl -fsSL https://raw.githubusercontent.com/HelloWorldWinning/vps/main/gemini_switcher.sh -o /usr/local/bin/gss && chmod +x /usr/local/bin/gss && echo "success" ;;
+	ge) curl -fsSL https://raw.githubusercontent.com/HelloWorldWinning/vps/main/gemini_switcher.sh -o /usr/local/bin/ge && chmod +x /usr/local/bin/ge && echo "ge success" ;;
 	raw_install) curl -Ls https://raw.githubusercontent.com/HelloWorldWinning/raw_note/main/install_manger.sh | bash -s -- --install ;;
 	raw) bash <(curl -Ls https://raw.githubusercontent.com/HelloWorldWinning/raw_note/main/install_manger.sh) ;;
 	xrayd) bash <(curl -Ls https://raw.githubusercontent.com/HelloWorldWinning/vps/main/xray_docker_multi.sh) ;;
