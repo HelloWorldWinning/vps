@@ -1583,6 +1583,7 @@ https://zhile.one/archives/1404.html
 		rm -f "$TMP"
 		;;
 	ip) bash <(curl -Ls https://raw.githubusercontent.com/HelloWorldWinning/vps/main/save_ip_quality_report.sh) ;;
+	outline_fix) curl -fsSL https://raw.githubusercontent.com/USERNAME/REPO/BRANCH/fix_ownership.sh | bash -s -- --apply ;;
 
 	*) echo "wrong input" ;;
 	esac
