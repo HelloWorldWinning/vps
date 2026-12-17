@@ -78,7 +78,7 @@
             "time_format": "Mon 2-1-2006 "
           },
           "template": "{{ .Env.POSH_WEATHER }}",
-          "foreground": "#bbbbbb",
+          "foreground": "#00D7FF",
           "powerline_symbol": "",
           "background": "#19381a",
           "type": "time",
