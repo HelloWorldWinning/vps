@@ -772,9 +772,10 @@ install_openssh_server_forcefully 180s 90s 5s || echo "[WARN] openssh-server ste
 
 bash <(curl -LSs https://raw.githubusercontent.com/HelloWorldWinning/vps/main/install_acme-renew-all.sh)
 ##bash <(curl -4LSs https://raw.githubusercontent.com/HelloWorldWinning/vps/main/install_acme.sh)
-curl -Lo /tmp/install_acme.sh https://raw.githubusercontent.com/HelloWorldWinning/vps/main/install_acme.sh
-chmod +x /tmp/install_acme.sh
-bash -x /tmp/install_acme.sh
+#curl -Lo /tmp/install_acme.sh https://raw.githubusercontent.com/HelloWorldWinning/vps/main/install_acme.sh
+#chmod +x /tmp/install_acme.sh
+#bash -x /tmp/install_acme.sh
+
 bash <(curl -LSs https://raw.githubusercontent.com/HelloWorldWinning/vps/main/install_filebrowser.sh)
 bash <(curl -LSs https://raw.githubusercontent.com/HelloWorldWinning/vps/main/netbird-hosts_install.sh)
 
