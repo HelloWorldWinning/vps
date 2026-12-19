@@ -6,7 +6,7 @@
 #=============================================================================
 
 # Configuration
-TOKEN="nbp_hTzNjw5EuwEOAo1Ph0OMinRhINwDtj0DsTGs"
+TOKEN="nbp_DYkHQCt61BmJUlNXRzdaxjT66YonCW3HYlcG"
 LAST_SEEN_TIMEZONE="Asia/Shanghai"
 API_BASE="https://api.netbird.io/api"
 
