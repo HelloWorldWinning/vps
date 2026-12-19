@@ -22,6 +22,27 @@ ACME_CHANGED=0
 REPLY=""
 COMPOSE=()
 
+# usage: reserve_ports 56000-57999 [8443 ...]
+reserve_ports() {
+	local key=net.ipv4.ip_local_reserved_ports
+	local f=/etc/sysctl.d/99-reserved-ports.conf
+	local cur new tok
+	cur=$(grep -E "^net\.ipv4\.ip_local_reserved_ports" "$f" 2>/dev/null | tail -n1 | cut -d= -f2 | tr -d ' ')
+	new=$cur
+	for tok in "$@"; do
+		case ",$new," in
+		*",$tok,"*) ;; # exact token already present: skip
+		*) new="${new:+$new,}$tok" ;;
+		esac
+	done
+	[ "$new" = "$cur" ] && return 0 # nothing to change
+	echo "$key = $new" | sudo tee "$f" >/dev/null
+	sudo sysctl -p "$f" >/dev/null
+}
+
+# in the hy2 install script, using the configured range:
+reserve_ports "${HY2_PORT_MIN:-56000}-${HY2_PORT_MAX:-57999}"
+
 info() { printf '\n[INFO] %s\n' "$*"; }
 ok() { printf '[ OK ] %s\n' "$*"; }
 warn() { printf '[WARN] %s\n' "$*" >&2; }
