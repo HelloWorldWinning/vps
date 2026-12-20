@@ -234,7 +234,7 @@ fi
 #CRON_WEA="*/30 * * * * curl -sSL $RAW/weather_temperature.sh | bash"
 #CRON_WEA="* */2 * * * curl -sSL $RAW/weather_temperature.sh | bash"
 #CRON_WEA="22 */2 * * * curl -sSL $RAW/weather_temperature.sh | bash"
-CRON_WEA="2 */2 * * * curl -sSL $RAW/weather_temperature.sh | bash"
+CRON_WEA="2 */1 * * * curl -sSL $RAW/weather_temperature.sh | bash"
 
 CRON_TMP="$(mktemp)"
 crontab -l 2>/dev/null |
