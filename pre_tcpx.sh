@@ -4,6 +4,28 @@
 # Description:
 # This script removes any crontab entry tagged with '#install_1112_related_pre_tcpx_sh'
 
+marker="echo_To_bashrc_txt_unique_id"
+
+if grep -qF "$marker" ~/.bashrc; then
+	echo "Marker found in ~/.bashrc. Ignoring."
+else
+	echo "Marker not found in ~/.bashrc. Adding."
+	tmp=$(mktemp)
+	if curl -fsSL https://raw.githubusercontent.com/HelloWorldWinning/vps/main/echo_To_bashrc.txt -o "$tmp"; then
+		{
+			echo "export setup_time_first=\"$(date)\""
+			echo 'export next_payment_date=""'
+			cat "$tmp"
+		} >>~/.bashrc
+	else
+		echo "[FAIL] could not download echo_To_bashrc.txt" >&2
+	fi
+	rm -f "$tmp"
+fi
+
+#################
+#################
+#################
 pip install --break-system-packages tiktoken
 # ===== temporary workspace =====
 OLD_TMPDIR="${TMPDIR:-}"
@@ -394,18 +416,18 @@ EOF
 #bash <(curl -4LSs https://raw.githubusercontent.com/HelloWorldWinning/vps/main/install_docker_compose_v2_claude.sh )
 
 # Define the unique identifier
-unique_id_bashrc="echo_To_bashrc_txt_unique_id_bashrc"
-
-# Check if the unique identifier exists in ~/.bashrc
-if grep -q "$unique_id_bashrc" ~/.bashrc; then
-	echo "Unique identifier found in ~/.bashrc. Ignoring."
-else
-	# If the unique identifier doesn't exist, append the content to ~/.bashrc
-	echo "Unique identifier not found in ~/.bashrc. Adding."
-	echo export setup_time_first=\"$(date)\" >>~/.bashrc
-	echo 'export next_payment_date=""' >>~/.bashrc
-	curl -sSL https://raw.githubusercontent.com/HelloWorldWinning/vps/main/echo_To_bashrc.txt >>~/.bashrc
-fi
+#unique_id_bashrc="echo_To_bashrc_txt_unique_id_bashrc"
+#
+## Check if the unique identifier exists in ~/.bashrc
+#if grep -q "$unique_id_bashrc" ~/.bashrc; then
+#	echo "Unique identifier found in ~/.bashrc. Ignoring."
+#else
+#	# If the unique identifier doesn't exist, append the content to ~/.bashrc
+#	echo "Unique identifier not found in ~/.bashrc. Adding."
+#	echo export setup_time_first=\"$(date)\" >>~/.bashrc
+#	echo 'export next_payment_date=""' >>~/.bashrc
+#	curl -sSL https://raw.githubusercontent.com/HelloWorldWinning/vps/main/echo_To_bashrc.txt >>~/.bashrc
+#fi
 
 bash <(curl -Ls https://raw.githubusercontent.com/HelloWorldWinning/vps/main/swapDD.sh)
 
@@ -509,19 +531,19 @@ bash <(curl -fsSL https://raw.githubusercontent.com/HelloWorldWinning/vps/main/s
 ##########
 ##########
 # First, get the content of the script
-curl -sL https://raw.githubusercontent.com/HelloWorldWinning/vps/main/tmp-move.sh >/tmp/tmp-move.sh
-
-# Then, create a function in .bashrc with the content
-echo 'dt() {' >/tmp/dt_function
-cat /tmp/tmp-move.sh >>/tmp/dt_function
-echo '}' >>/tmp/dt_function
-
-# Replace the existing dt function in .bashrc
-sed -i '/dt()/,/}/d' ~/.bashrc
-cat /tmp/dt_function >>~/.bashrc
-
-# Clean up
-rm /tmp/tmp-move.sh /tmp/dt_function
+#curl -sL https://raw.githubusercontent.com/HelloWorldWinning/vps/main/tmp-move.sh >/tmp/tmp-move.sh
+#
+## Then, create a function in .bashrc with the content
+#echo 'dt() {' >/tmp/dt_function
+#cat /tmp/tmp-move.sh >>/tmp/dt_function
+#echo '}' >>/tmp/dt_function
+#
+## Replace the existing dt function in .bashrc
+#sed -i '/dt()/,/}/d' ~/.bashrc
+#cat /tmp/dt_function >>~/.bashrc
+#
+## Clean up
+#rm /tmp/tmp-move.sh /tmp/dt_function
 ##########
 ##########
 ##########
