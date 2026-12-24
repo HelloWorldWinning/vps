@@ -166,7 +166,43 @@ git config --global core.editor "vim"
 
 #apt install docker-compose -y
 ### compose v2 install
-bash <(curl -LSs https://raw.githubusercontent.com/HelloWorldWinning/vps/main/install_docker_compose_v2_claude.sh)
+# Record the Docker bootstrap and the first six service installers separately.
+docker_setup_log=$(mktemp /var/log/pre_tcpx-docker.XXXXXX) || docker_setup_log=/dev/stderr
+printf 'Docker setup log: %s\n' "$docker_setup_log"
+
+run_docker_setup() (
+    local script=$1 tmp rc=0
+    shift
+    printf '\n[%s] START %s\n' "$(date -Is)" "$script"
+    tmp=$(mktemp) || return 1
+    trap 'rm -f -- "$tmp"' EXIT
+    if ! curl -fsSL --retry 3 --connect-timeout 15 --max-time 120 \
+        "https://raw.githubusercontent.com/HelloWorldWinning/vps/main/$script" -o "$tmp" ||
+        [[ ! -s $tmp ]]; then
+        echo "[FAIL] download $script"
+        return 1
+    fi
+    bash -n "$tmp" || { echo "[FAIL] syntax $script"; return 1; }
+    bash "$tmp" || rc=$?
+    printf '[EXIT %s] %s\n' "$rc" "$script"
+    if (( $# )); then
+        local name state
+        for name in "$@"; do
+            state=$(docker container inspect -f '{{.State.Status}}' "$name") || state=unknown
+            printf '[CONTAINER] %s %s\n' "$name" "$state"
+            [[ $state == running ]] || rc=1
+        done
+    fi
+    return "$rc"
+)
+
+docker_setup_step() {
+    if ! run_docker_setup "$@" >>"$docker_setup_log" 2>&1; then
+        printf '[WARN] %s failed. See %s\n' "$1" "$docker_setup_log" >&2
+    fi
+}
+
+docker_setup_step install_docker_compose_v2_claude.sh
 #####bash <(curl -4LSs https://raw.githubusercontent.com/HelloWorldWinning/vps/main/install_docker_compose_v1_claude.sh )
 
 sleep 4
@@ -374,17 +410,24 @@ EOF
 ########### vmess end
 #bash <(curl -4LSs https://raw.githubusercontent.com/HelloWorldWinning/vps/main/xray_vmess_80_ws_docker_startup.sh )
 
-bash <(curl -Lk 'https://raw.githubusercontent.com/HelloWorldWinning/vps/main/ss-rust-launch-tcp-only.sh')
+# Give the daemon time to start. Keep the remaining installers independent.
+{
+    echo "[$(date -Is)] Docker checks before the first service"
+    command -v docker docker-compose || :
+    docker compose version || :
+    for ((attempt=1; attempt<=15; attempt++)); do
+        timeout 5s docker info >/dev/null 2>&1 && break
+        sleep 2
+    done
+    timeout 10s docker version || echo '[WARN] Docker unavailable'
+} >>"$docker_setup_log" 2>&1
 
-bash <(curl -Lk https://raw.githubusercontent.com/HelloWorldWinning/vps/main/openvpn-server_z_good_claude_D/start_up_openvpn-server_z.sh)
-
-bash <(curl -Lk https://raw.githubusercontent.com/HelloWorldWinning/vps/main/openvpn-server_z_good_claude_D_udp_82/start_up_openvpn-server_z_udp.sh)
-
-# 106) 7777
-bash <(curl -Lsk https://raw.githubusercontent.com/HelloWorldWinning/vps/main/upload_folder_d/run_docker_compose.sh)
-# 101)
-bash <(curl -sL https://raw.githubusercontent.com/HelloWorldWinning/vps/main/start_jupyter166_1666_instances.sh)
-bash <(curl -sL https://raw.githubusercontent.com/HelloWorldWinning/vps/main/markdown_render_dockerfile/markdown_render_docker.sh)
+docker_setup_step ss-rust-launch-tcp-only.sh ss-rust-server-tcp
+docker_setup_step openvpn-server_z_good_claude_D/start_up_openvpn-server_z.sh openvpn_tcp
+docker_setup_step openvpn-server_z_good_claude_D_udp_82/start_up_openvpn-server_z_udp.sh openvpn_udp
+docker_setup_step upload_folder_d/run_docker_compose.sh upload_service_docker_compose_folder-markdown-app-1
+docker_setup_step start_jupyter166_1666_instances.sh jupyter166_d-jupyter166-1 jupyter1666_d-jupyter1666-1
+docker_setup_step markdown_render_dockerfile/markdown_render_docker.sh markdown_render_docker-markdown-app-1
 
 cat <<"EOF" >>/etc/resolv.conf
 nameserver 8.8.4.4
@@ -856,4 +899,8 @@ else
 	rm -f "$tmp"
 fi
 
+{
+    echo "[$(date -Is)] Containers before reboot"
+    docker ps -a --format '{{.Names}} {{.Status}}' || echo '[WARN] docker ps failed'
+} >>"$docker_setup_log" 2>&1
 reboot
