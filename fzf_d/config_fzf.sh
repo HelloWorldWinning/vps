@@ -25,10 +25,13 @@ trap cleanup_tmp EXIT
 #########################
 #########################
 
-apt-get -y git
+#apt-get -y git
+
+apt-get -y install git
 git clone --depth 1 https://github.com/junegunn/fzf.git ~/.fzf
 #~/.fzf/install
-sudo yes | ~/.fzf/install
+#sudo yes | ~/.fzf/install
+"$HOME/.fzf/install" --all
 
 apt-get update
 apt update

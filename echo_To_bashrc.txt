@@ -285,7 +285,7 @@ get_git_branch_name() {
 alias nbc='jupyter nbconvert --to script --no-prompt --ClearOutputPreprocessor.enabled=True '
 alias pyc='sed -i -e '/^#/d' -e '/^$/d''
 
-export PATH="/root/anaconda3/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+export PATH="$HOME/anaconda3/bin:$PATH"
 
 #### eval "$(oh-my-posh init bash --config /root/themes/gmay3.omp.json)"
 

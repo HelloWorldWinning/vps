@@ -1,0 +1,831 @@
+export EXA_COLORS="di=1;31:fi=36"
+
+#export EDITOR=/usr/bin/vim!/bin/bash
+###### echo_To_bashrc.txt   start 
+###echo_To_bashrc_txt_unique_id
+
+##cd /data
+country_code_file=~/.country_code
+
+if [ -f "$country_code_file" ]; then
+  export country_code=$(cat "$country_code_file")
+else 
+  export country_code=$(curl -s http://ip-api.com/line/?fields=countryCode)
+  echo "$country_code" > "$country_code_file"
+fi
+
+
+######  eval "$(oh-my-posh init bash --config /root/themes/gmay3.omp.json)"
+
+#export EDITOR=/usr/bin/vim
+export EDITOR=/usr/bin/nvim
+#######export setup_time_first="${date}"
+###########echo  export setup_time_first=\"`date`\"   >> ~/.bashrc 
+#######  echo  "export setup_time_first=\"$(date)\""   >> ~/.bashrc
+
+function setup_time() {
+    setup_time_first_seconds=$(date -d "$setup_time_first" +%s)
+    current_time_seconds=$(date +%s)
+    time_difference=$((current_time_seconds - setup_time_first_seconds))
+    days=$((time_difference / 86400))
+    hours=$(( (time_difference % 86400) / 3600 ))
+    minutes=$(( (time_difference % 3600) / 60 ))
+    seconds=$((time_difference % 60))
+    echo "$days days, $hours hours, $minutes minutes, $seconds seconds"
+}
+
+export -f setup_time
+###html_content=$(curl -m 10 -s 'http://www.weather.com.cn/weather/101040100.shtml')
+###weather=$(echo "$html_content" |   grep -oP '(?<=class="wea">).*?(?=</p>)' |head -n2 | tr '\n' ';' | sed 's/;$//'  )
+###weather=$(echo $weather | tr ';' '_')
+###temperature=$(echo "$html_content" | grep -oP '(?<=<i>).*?(?=℃</i>)' |head -n 1 ) 
+###we_temp="${temperature}°C ${weather}"
+#####weather_temperature="${temperature}°C ${weather}"
+#####export weather_temperature="${temperature}°C ${weather}"
+###export weather_temperature="${temperature}${weather}"
+###
+#####alias wea='source <(curl -sSL https://raw.githubusercontent.com/HelloWorldWinning/vps/main/weather_temperature.sh)'
+
+
+alias hfc='huggingface-cli'
+alias we='curl -m 6  wttr.in/shapingba'
+alias ca='calcurse'
+alias nf='neofetch'
+
+# find . -mindepth 1 -maxdepth 1 -exec du -sh {} + | sort -h
+#alias zz='du  -sh * |sort -h'
+#alias zz='du -sh ./* ./.??* | sort -h'
+###alias zz='find . -mindepth 1 -maxdepth 1 -exec du -sh {} + | sort -h | exa -l --sort newest'
+########alias zz='find . -mindepth 1 -maxdepth 1 -exec du -sh {} + | sort -h | sed "s/.\///"'
+########## alias zz='function _zz() { dir="${1:-.}"; find "$dir" -mindepth 1 -maxdepth 1 -exec du -sh {} + | sort -h | sed "s|^\./||"; }; _zz'
+#alias zz='function _zz() { 
+#  dir="${1:-.}"; 
+#  find "$dir" -mindepth 1 -maxdepth 1 -exec du -sh {} + | sort -h | while read -r size path; do 
+#    full_path=$(realpath "$path" | sed "s|//|/|g")  # Remove double slashes
+#    name=$(basename "$full_path")
+#    if [ -d "$path" ]; then
+#      # Red and bold for folder name
+#      printf "%s\t%s\033[1;31m%s\033[0m/\n" "$size" "$(dirname "$full_path")/" "$name"
+#    else
+#      # Bright green (#00FF00) and bold for file name
+#      printf "%s\t%s\033[38;5;82m%s\033[0m\n" "$size" "$(dirname "$full_path")/" "$name"
+#    fi
+#  done
+#}; _zz'
+#
+#
+alias zz='function _zz() { 
+  dir="${1:-.}"; 
+  padding1="\t\t"       # Customize padding1 for column alignment
+  space1="\t\t"            # Customize space1 for additional spacing
+  
+  find "$dir" -mindepth 1 -maxdepth 1 -exec du -sh {} + | sort -h | while read -r size path; do 
+    full_path=$(realpath "$path" | sed "s|//|/|g")  # Remove double slashes
+    name=$(basename "$full_path")
+    
+    if [ -d "$path" ]; then
+      # Red and bold for folder name
+      printf "${padding1}%s${space1}%s\033[1;31m%s\033[0m/\n" "$size" "$(dirname "$full_path")/" "$name"
+    else
+      # Bright green (#00FF00) and bold for file name
+      printf "${padding1}%s${space1}%s\033[38;5;82m%s\033[0m\n" "$size" "$(dirname "$full_path")/" "$name"
+    fi
+  done
+}; _zz'
+
+
+
+
+
+
+alias ft='freqtrade'
+alias v='vim'
+alias V='vim'
+alias c='clear'
+
+
+#alias l='exa -la --sort=changed'
+#alias l='exa -laF --sort=changed'
+
+# Robust `l` — lists files sorted oldest -> newest modified (newest at bottom)
+l() {
+	local sort_field="modified" # mtime; more portable than ctime ("changed"), esp. on SMB/network mounts
+
+	if command -v eza >/dev/null 2>&1; then
+		eza --icons -laF --sort="$sort_field" "$@"
+	elif command -v exa >/dev/null 2>&1; then
+		exa --icons -laF --sort="$sort_field" "$@" 2>/dev/null ||
+			exa --icons -laF --sort=changed "$@" 2>/dev/null ||
+			ls -laFtr "$@"
+	else
+		# Plain ls fallback: -t sorts by mtime newest-first, -r reverses -> oldest first, newest at bottom
+		ls -laFtr "$@"
+	fi
+}
+
+
+
+
+alias lss='/usr/bin/ls '
+
+alias cc='exa --icons  -la --sort=created'
+###alias s='exa -la --sort=size'
+alias n='exa -la --icons '
+alias ls='exa -a --icons '
+alias tree='exa -Tla --icons '
+alias tre='/usr/bin/tree'
+alias t='exa -lT -L 2 --icons '
+
+alias fw='/usr/lib/cargo/bin/fd --changed-within   '
+
+
+alias nu='ncdu'
+alias dff='ncdu'
+
+
+
+##alias l='ls -lrth'
+##alias s='ls -lhSr'
+##alias nm='ls -lh'
+##alias ln='ls -lh'
+
+
+
+alias p='python'
+alias _GP='git  pull'
+
+alias _G='git add . && git commit -m  "$(date)" && git push ;echo " ";date;echo " "'
+alias _F='git pull && git add . && git commit -m "$(date)"  && git push ;echo " ";date;echo " "'
+
+#alias nn='/usr/bin/nvim.appimage'
+#alias k='/usr/bin/nvim.appimage'
+alias m='/usr/bin/nvim.appimage'
+#alias _ai='docker ps --format "{{.Names}}" |grep  "code_love_bot\|Codex_openai_bot\|openAI_Smart_Wisdom\|text_davinci_003_high_bot\|text_davinci_003_low_bot" |xargs -I {} docker restart {}'
+
+export OPENAI_API_KEY=${OPENAI_API_KEY}
+export HF_TOKEN=""
+
+
+
+alias dc='docker compose ' 
+alias d='docker '
+##alias cc='bash  <(curl -Ls4  bit.ly/myvpsjingyi)'
+alias f='bash  <(curl -Ls4   https://raw.githubusercontent.com/HelloWorldWinning/vps/main/goodv3.sh   )'
+
+##bash  <(curl --ipv4 -Ls https://raw.githubusercontent.com/HelloWorldWinning/vps/main/sys_info.sh  )
+##bash  <(curl --ipv4 -Ls https://raw.githubusercontent.com/HelloWorldWinning/vps/main/ip_check2.sh  ) 
+
+#bash  <(curl --ipv4 -Ls https://raw.githubusercontent.com/HelloWorldWinning/vps/main/ip_check2_simple.sh  ) </dev/null
+#bash  <(curl --ipv4 -Ls https://raw.githubusercontent.com/HelloWorldWinning/vps/main/ip_check2.sh  ) </dev/null
+
+
+
+
+#if [ "$TERM_PROGRAM" = "Apple_Terminal" ]; then
+#if true; then
+
+
+
+
+tag_tmux=细
+if [ -n "$SSH_CONNECTION" ] && [ "$TERM_PROGRAM" != "vscode" ]; then
+    # Check if a tmux session named "${tag_tmux}" exists
+    tmux has-session -t "${tag_tmux}" &>/dev/null
+    if [ $? -ne 0 ]; then
+        # If the session ${tag_tmux}es not exist, create it
+        tmux new-session -s "${tag_tmux}" -d
+    fi
+    # If we are not already inside a tmux session, attach to the "${tag_tmux}" session
+    if [ -z "$TMUX" ]; then
+        tmux attach -t "${tag_tmux}"
+    fi
+fi
+
+
+
+
+
+
+
+
+#if [ -n "$SSH_CONNECTION" ] && [ "$TERM_PROGRAM" != "vscode" ]; then
+#    # Check if a tmux session named "do" exists
+#    tmux has-session -t "do" &>/dev/null
+#    if [ $? -ne 0 ]; then
+#        # If the session does not exist, create it
+#        tmux new-session -s "do" -d
+#    fi
+#    # If we are not already inside a tmux session, attach to the "do" session
+#    if [ -z "$TMUX" ]; then
+#        tmux attach -t "do"
+#    fi
+#fi
+
+#if [ -n "$SSH_CONNECTION" ] && [ "$TERM_PROGRAM" = "vscode" ]; then
+#    # Check if a tmux session named "vscode" exists
+#    tmux has-session -t vscode &>/dev/null
+#    if [ $? -ne 0 ]; then
+#        # If the session does not exist, create it
+#        tmux new-session -s vscode -d
+#    fi
+#    # If we are not already inside a tmux session, attach to the "vscode" session
+#    if [ -z "$TMUX" ]; then
+#        tmux attach -t vscode
+#    fi
+#fi
+#
+
+if [ -n "$SSH_CONNECTION" ] && [ "$TERM_PROGRAM" = "vscode" ]; then
+    # Check if a tmux session named "vscode" exists
+    tmux has-session -t vscode &>/dev/null
+    if [ $? -ne 0 ]; then # Fixed the condition to properly check the exit status
+        # If the session does not exist, create it
+        tmux new-session -s vscode -d
+    fi
+    # If we are not already inside a tmux session, attach to the "vscode" session
+    if [ -z "$TMUX" ]; then # Correctly check the $TMUX variable to ensure not already in a session
+        tmux attach -t vscode
+    fi
+fi
+
+
+
+###############
+get_git_branch_name() {
+    # Check if Git command exists
+    if ! command -v git &> /dev/null; then
+        echo "Error: Git is not installed."
+        return 1
+    fi
+
+    # Use Git to determine if we're in a Git repository
+    if ! git rev-parse --is-inside-work-tree &> /dev/null; then
+       #echo "Error: Not a git repository."
+        echo ""
+        return 0
+    fi
+
+    # Use git symbolic-ref or git describe to retrieve the current branch name
+    local branch_name=$(git symbolic-ref -q HEAD || git describe --tags --exact-match 2>/dev/null)
+    # Remove the 'refs/heads/' from the full ref name
+    branch_name=${branch_name##refs/heads/}
+
+    # Check if we got a branch name
+    if [ -n "$branch_name" ]; then
+        echo "$branch_name"
+    else
+        echo "Error: Currently not on any branch."
+        return 1
+    fi
+}
+
+
+
+
+alias nbc='jupyter nbconvert --to script --no-prompt --ClearOutputPreprocessor.enabled=True '
+alias pyc='sed -i -e '/^#/d' -e '/^$/d''
+
+export PATH="/root/anaconda3/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+
+#### eval "$(oh-my-posh init bash --config /root/themes/gmay3.omp.json)"
+
+######alias wea='source <(curl -sSL https://raw.githubusercontent.com/HelloWorldWinning/vps/main/weather_temperature.sh)'  
+alias wea='curl -sSL https://raw.githubusercontent.com/HelloWorldWinning/vps/main/weather_temperature.sh | bash'
+
+
+alias agi='ag --ignore-dir   '
+
+
+
+fdt() {
+  if [ $# -eq 0 ]; then
+    echo "Usage: fdt <search_pattern>"
+    return 1
+  fi
+
+  fd "$1" | xargs exa -lh --sort newest
+}
+
+fds() {
+  if [ $# -eq 0 ]; then
+    echo "Usage: fds <search_pattern>"
+    return 1
+  fi
+
+  fd "$1" | xargs exa -lh --sort size
+}
+
+
+# o1
+#ee() {
+#    if [ "$#" -lt 1 ]; then
+#        echo "Usage: ee <search_term> [additional_terms...]"
+#        return 1
+#    fi
+#
+#    local search_term="$1"
+#    shift
+#    local additional_terms=("$@")
+#
+#    # Define ANSI color codes using ANSI-C quoting
+#    local RED=$'\033[31m'
+#    local RESET=$'\033[0m'
+#
+#    /usr/local/bin/fd --absolute-path --color=never "$search_term" "${additional_terms[@]}" | \
+#    rg --color=never "$search_term" | \
+#    sed "s|\(/[^/]*${search_term}[^/]*\)|${RED}\1${RESET}|g"
+#}
+
+####export FD_COLORS="hl=1;31"
+
+
+
+#alias m='mkdir -p '
+
+
+
+
+####### alias ll='find . -maxdepth 1 -type f -printf "%f\0" | xargs -0 exa --long --sort=newest --no-user --no-permissions --git --header --color=always --group-directories-first --classify'
+
+#####alias ll='exa --long --sort=newest --no-user --no-permissions --git --header --color=always --group-directories-first --classify --no-icons | grep -v "/$"'
+
+
+######alias ll='exa --all --long --sort=newest --no-user --no-permissions --git --header --color=always --group-directories-first --classify --no-icons | grep -v "/$"'
+
+
+# Conditional ll alias based on Debian version
+if [[ -f /etc/debian_version ]] && [[ $(cat /etc/debian_version | cut -d. -f1) == "13" ]]; then
+    # Debian 13 - use eza
+alias ll='eza --icons  --all --long --sort=newest --no-user --no-permissions --git --header --color=auto --only-files'  
+else
+   
+alias ll='exa --icons --all --long --sort=newest --no-user --no-permissions --git --header --color=auto  --group-directories-first --classify --no-icons | grep -v "/$"'
+
+fi
+
+alias ff='exa --icons  --only-dirs --long --bytes --sort=newest --no-user --no-permissions --git --header --color=auto --group-directories-first --classify'
+
+alias b='bat '
+#alias m='mkdir '
+#alias rm='rm -i'
+
+export HISTSIZE=-1
+export HISTFILESIZE=-1
+
+
+####  eval "$(oh-my-posh init bash --config /root/themes/gmay3.omp.json)"
+
+#### alias rg='/usr/bin/rg   --colors path:fg:Red --color always --colors "match:fg:cyan" --colors "match:style:nobold"'
+#### alias rg='/usr/bin/rg   --colors path:fg:Yellow   --color always --colors "match:fg:cyan" --colors "match:style:nobold"'
+######   echo_To_bashrc.txt  end
+########alias rg='/usr/bin/rg   --colors path:fg:Red --color always --colors "match:fg:cyan" --colors "match:style:nobold"'  
+
+# rg = relative paths
+unalias rg 2>/dev/null
+rg() {
+  /usr/bin/rg \
+    --colors path:fg:Red \
+    --colors path:style:bold \
+    --color always \
+    --colors "match:fg:cyan" \
+    --colors "match:style:nobold" \
+    "$@"
+}
+
+
+
+# r = absolute paths
+r() {
+  /usr/bin/rg \
+    --colors path:fg:Red \
+    --colors path:style:bold \
+    --color always \
+    --colors "match:fg:cyan" \
+    --colors "match:style:nobold" \
+    "$@" \
+    "$(pwd -P)"
+}
+
+
+
+
+alias fd='/usr/lib/cargo/bin/fd  -H  --absolute-path --color always '
+
+e() {
+	if [ "$#" -lt 1 ]; then
+		echo "Usage: e <search_term> [additional_terms...]"
+		return 1
+	fi
+	local search_term="$1"
+	shift
+	local additional_terms=("$@")
+	/usr/lib/cargo/bin/fd -HI --absolute-path --color=never "$search_term" "${additional_terms[@]}" |
+		rg --color=auto \
+                        --colors 'match:fg:red' \
+                        --colors 'match:style:bold' \
+			--colors 'line:none' \
+			--regexp "[^/]*${search_term}[^/]*"
+}
+
+eee() {
+	if [ "$#" -lt 1 ]; then
+		echo "Usage: eee <search_term> [additional_terms...]"
+		return 1
+	fi
+	local search_term="$1"
+	shift
+	local additional_terms=("$@")
+	/usr/lib/cargo/bin/fd -HI --list-details --color=never "$search_term" "${additional_terms[@]}" |
+		rg --color=always \
+                        --colors 'match:fg:red' \
+                        --colors 'match:style:bold' \
+			--colors 'line:none' \
+			--regexp "[^/]*${search_term}[^/]*"
+}
+
+
+ee() {
+	usage() {
+		echo "Usage: ee [-t|-T|-s|-S] <search_term> [additional_terms...]"
+		echo "  -t : sort by time, latest at bottom (default)"
+		echo "  -T : sort by time, latest at top"
+		echo "  -s : sort by size, largest at bottom"
+		echo "  -S : sort by size, largest at top"
+		return 1
+	}
+	local sort_type="-t"
+	if [[ "$1" == -[tTsS] ]]; then
+		sort_type="$1"
+		shift
+	fi
+	if [ "$#" -lt 1 ]; then
+		usage
+		return 1
+	fi
+	local search_term="$1"
+	shift
+	local additional_terms=("$@")
+	local tmp_file=$(mktemp)
+	trap 'rm -f "$tmp_file"' EXIT
+	/usr/lib/cargo/bin/fd -HI --absolute-path --color=never "$search_term" "${additional_terms[@]}" |
+		xargs -d '\n' ls -lhd 2>/dev/null |
+		rg --color=never --regexp "[^/]*${search_term}[^/]*" >"$tmp_file"
+	while IFS= read -r line; do
+		local size_raw=$(echo "$line" | awk '{print $5}')
+		local month=$(echo "$line" | awk '{print $6}')
+		local day=$(echo "$line" | awk '{print $7}')
+		local time=$(echo "$line" | awk '{print $8}')
+		local size_in_bytes
+		if [[ $size_raw =~ ^[0-9.]+[KMG]?$ ]]; then
+			size_in_bytes=$(echo "$size_raw" | awk '
+                function convert(size) {
+                    if (size ~ /K$/) return substr(size, 1, length(size)-1) * 1024
+                    if (size ~ /M$/) return substr(size, 1, length(size)-1) * 1024 * 1024
+                    if (size ~ /G$/) return substr(size, 1, length(size)-1) * 1024 * 1024 * 1024
+                    return size
+                }
+                { printf "%.0f", convert($1) }
+            ')
+		else
+			size_in_bytes=0
+		fi
+		local year=$(date +%Y)
+		local month_num=$(date -d "$month 1" +%m 2>/dev/null || echo "01")
+		local timestamp=$(date -d "$year-$month_num-$day $time" +%s 2>/dev/null || echo "0")
+		case "$sort_type" in
+		-t | -T) echo "$timestamp|$line" ;;
+		-s | -S) echo "$size_in_bytes|$line" ;;
+		esac
+	done <"$tmp_file" | {
+		case "$sort_type" in
+		-t) sort -n ;;
+		-T) sort -nr ;;
+		-s) sort -n ;;
+		-S) sort -nr ;;
+		esac
+	} | cut -d'|' -f2- |
+		rg --color=always \
+                        --colors 'match:fg:red' \
+                        --colors 'match:style:bold' \
+			--colors 'line:none' \
+			--regexp "[^/]*${search_term}[^/]*"
+}
+
+
+alias cf='colordiff -u '
+
+
+# gemini # gpt codex
+alias g='gemini'
+alias gp='codex'
+##export GOOGLE_CLOUD_PROJECT="cli01-464109"
+export GEMINI_API_KEY=''
+
+alias alog='acli rovodev auth login'
+alias a='acli rovodev run'
+
+
+
+
+
+
+ul() {
+        # Absolute path
+        abspath=$(readlink -f "$1")
+        # Compressed size (on disk, human readable)
+        compressed=$(du -sh "$abspath" 2>/dev/null | awk '{print $1}')
+
+        # Uncompressed size - More robust approach
+        total=$(unzip -l "$1" | awk '
+        /^[ ]*[0-9]/ && NF >= 4 && $4 !~ /\/$/ { 
+            total += $1 
+        }
+        END { 
+            if (total > 0) print total
+            else print "0"
+        }
+    ')
+
+        # Format total size with fallback - handle scientific notation
+        if [[ -n "$total" && "$total" != "0" ]]; then
+                # Convert scientific notation to integer if needed
+                total_int=$(printf "%.0f" "$total" 2>/dev/null)
+                total_h=$(echo "$total_int" | numfmt --to=iec 2>/dev/null)
+                [[ -z "$total_h" ]] && total_h="$total bytes"
+        else
+                total_h="Unknown"
+        fi
+
+        # Output
+        echo -e " Size\tFile"
+        unzip -l "$1" |
+                awk 'NR>3 {print $1, $4}' |
+                grep -v "^--------" |
+                grep -v "^$" |
+                head -n -2 |
+                sort -n |
+                numfmt --field=1 --to=iec |
+                awk '{
+            n = split($2, a, "/");
+            fname = a[n];
+            fpath = "";
+            for (i=1; i<n; ++i) fpath = fpath a[i] "/";
+            color = "\033[1;31m";
+            reset = "\033[0m";
+            printf " %-8s %s%s%s%s\n", $1, fpath, color, fname, reset;
+        }'
+        echo -e "-----------------------------"
+        echo -e " $abspath"
+        echo -e " $compressed"
+        echo -e " $total_h  Estimate if Unzipped"
+}
+
+
+export RCLONE_FUSERMOUNT=/usr/bin/fusermount3
+
+
+
+r() {
+    /usr/bin/rg \
+    --colors path:fg:Red \
+    --color always \
+    --colors "match:fg:cyan" \
+    --colors "match:style:nobold" \
+    "$@" \
+    "$PWD"
+}
+
+rr() {
+    /usr/bin/rg \
+    --colors path:fg:Red \
+    --color always \
+    --colors "match:fg:cyan" \
+    --colors "match:style:nobold" \
+    "$@" \
+    ./
+}
+
+
+
+#for wav in *.wav; do
+#  name="${wav%.wav}"
+#  wav2vid "${name}.wav" "${name}.png"
+#done
+
+export VOLC_RESOURCE_ID="seed-tts-2.0"
+export VOLC_APP_ID=""
+export VOLC_ACCESS_TOKEN=""
+alias tts='python /data/vps/ttslong_d/gpt.py '
+
+wav2vid() {
+	if [ $# -ne 2 ]; then
+		echo "Usage: wav2vid <audio_file> <image_file>"
+		return 1
+	fi
+
+	local audio="$1"
+	local image="$2"
+	local output="${audio%.*}_video.mp4"
+
+	/usr/bin/ffmpeg -loop 1 -i "$image" -i "$audio" \
+		-c:v libx264 -crf 18 -preset slow \
+		-c:a aac -b:a 320k -ar 48000 \
+		-shortest \
+		-pix_fmt yuv420p \
+		-vf "scale=trunc(iw/2)*2:trunc(ih/2)*2" \
+		-movflags +faststart \
+		"$output"
+
+	echo "✅ Done: $output"
+}
+
+
+txt2wav_all() {
+  for file in *.txt; do tts "$file"; done
+}
+
+wav2vid_all() {
+  for wav in *.wav; do
+    name="${wav%.wav}"
+    wav2vid "${name}.wav" "${name}.png"
+  done
+}
+
+
+
+s() (
+    set -o pipefail
+    local dir=${1:-.}
+    if (( $# > 1 )); then
+        printf 'Usage: s [DIRECTORY]\n' >&2
+        return 2
+    fi
+    if [[ ! -d $dir ]]; then
+        printf 's: not a directory: %q\n' "$dir" >&2
+        return 2
+    fi
+    cd -- "$dir" || return
+
+    # colors only when stdout is a terminal
+    local R='' Cdim='' Cgrn='' Cylw='' Cred=''
+    local Cdir='' Clnk='' Cexe=''
+    if [[ -t 1 ]]; then
+        R=$'\e[0m'
+        Cdim=$'\e[38;5;245m'   # grey   — bytes
+        Cgrn=$'\e[32m'         # green  — K
+        Cylw=$'\e[33m'         # yellow — M
+        Cred=$'\e[1;31m'       # bold red — G+
+        Cdir=$'\e[1;34m'       # bold blue
+        Clnk=$'\e[1;36m'       # bold cyan
+        Cexe=$'\e[1;32m'       # bold green
+    fi
+
+    LC_ALL=C find . -mindepth 1 -maxdepth 1 \
+        -exec du -sb --null -- {} + |
+        sort -z -n -k1,1 |
+        while IFS=$'\t' read -r -d '' bytes path; do
+            local name="${path#./}"
+            local hr
+            hr=$(numfmt --to=iec "$bytes")
+
+            # size color by magnitude
+            local sc
+            if   (( bytes < 1024 ));       then sc=$Cdim
+            elif (( bytes < 1048576 ));    then sc=$Cgrn
+            elif (( bytes < 1073741824 )); then sc=$Cylw
+            else                                sc=$Cred
+            fi
+
+            # name color by type (symlink before dir — a symlink to a dir is both)
+            local nc
+            if   [[ -L $name ]]; then nc=$Clnk
+            elif [[ -d $name ]]; then nc=$Cdir
+            elif [[ -x $name ]]; then nc=$Cexe
+            else                      nc=$R
+            fi
+
+            printf '%s%10s%s  %s%s%s\n' \
+                "$sc" "$hr" "$R" \
+                "$nc" "$name" "$R"
+        done
+)
+
+
+
+
+#unalias kw ks 2>/dev/null
+#kw() { tmux kill-window ${1:+-t "$1"}; }
+#ks() { tmux kill-session ${1:+-t "$1"}; }
+
+
+
+
+
+# --- grouped listing: group by kind, then sort within each group ---
+# --- grouped listing: group by kind, then sort within each group ---
+
+_l_by_kind() {
+	local sort_field="$1"
+	shift
+	local dir="${1:-.}"
+	(
+		cd -- "$dir" || return 1
+		shopt -s dotglob nullglob
+
+		declare -A groups=()
+		declare -a kind_order=()
+		local f kind key
+
+		for f in *; do
+			[[ "$f" == "." || "$f" == ".." ]] && continue
+
+			if [[ -L "$f" ]]; then
+				kind="1-link"
+			elif [[ -d "$f" ]]; then
+				kind="0-dir"
+			else
+				local base="${f##*/}"
+				local stem="${base#.}"          # ignore leading dot(s) for dotfiles
+				if [[ "$stem" == *.* ]]; then
+					kind="${stem##*.}"
+					kind="${kind,,}"
+					# extension must be sane: non-empty, no weird chars
+					if [[ -z "$kind" || "$kind" == *[^a-z0-9_+-]* ]]; then
+						kind="zzz-other"
+					fi
+				else
+					kind="zzz-noext"
+				fi
+			fi
+
+			# guard: never an empty subscript
+			[[ -z "$kind" ]] && kind="zzz-other"
+			key="k_$kind"
+
+			if [[ -z "${groups[$key]+set}" ]]; then
+				kind_order+=("$kind")
+				groups[$key]=""
+			fi
+			groups[$key]+="$f"$'\n'
+		done
+
+		((${#kind_order[@]})) || return 0
+
+		local sorted=()
+		while IFS= read -r line; do
+			[[ -n "$line" ]] && sorted+=("$line")
+		done < <(printf '%s\n' "${kind_order[@]}" | LC_ALL=C sort)
+		kind_order=("${sorted[@]}")
+
+		local k label first=1
+		for k in "${kind_order[@]}"; do
+			((first)) && first=0 || echo
+			case "$k" in
+			0-dir) label="[directories]" ;;
+			1-link) label="[symlinks]" ;;
+			zzz-noext) label="[no extension]" ;;
+			zzz-other) label="[other]" ;;
+			*) label="[.$k]" ;;
+			esac
+			printf '\033[1m%s\033[0m\n' "$label"
+
+			local files=()
+			while IFS= read -r line; do
+				[[ -n "$line" ]] && files+=("$line")
+			done <<<"${groups[k_$k]}"
+
+			((${#files[@]})) || continue
+
+			local dflag=()
+			[[ "$k" == "0-dir" ]] && dflag=(-d)
+
+			if command -v eza >/dev/null 2>&1; then
+				eza --icons -laF --sort="$sort_field" "${dflag[@]}" -- "${files[@]}"
+			elif command -v exa >/dev/null 2>&1; then
+				exa --icons -laF --sort="$sort_field" "${dflag[@]}" -- "${files[@]}" 2>/dev/null ||
+					exa -laF --sort="$sort_field" "${dflag[@]}" -- "${files[@]}" 2>/dev/null ||
+					ls -laF "${dflag[@]}" -- "${files[@]}"
+			else
+				if [[ "$sort_field" == "modified" ]]; then
+					ls -laFtr "${dflag[@]}" -- "${files[@]}"
+				else
+					ls -laF "${dflag[@]}" -- "${files[@]}"
+				fi
+			fi
+		done
+	)
+}
+
+lk() { _l_by_kind "modified" "$@"; }
+lm() { _l_by_kind "name" "$@"; }
+
+
+
+
+
+#echo ""
+#exa -la --sort=changed
+#alias u=ii
+lm
+
+

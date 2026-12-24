@@ -826,10 +826,10 @@ rm -f /root/crontab.bak /root/pre_tcpx.sh
 echo "---- configure zram ----"
 
 curl -fLSs https://raw.githubusercontent.com/HelloWorldWinning/vps/main/install_zram.sh \
-	-o /tmp/install_zram.sh || echo "[WARN] zram step failed, continuing" >&2
+	-o /tmp/install_zram.sh || exit 1
 
 #setsid -w bash /tmp/install_zram.sh </dev/null || exit 1
-ZRAM_NO_MENU=1 setsid -w bash /tmp/install_zram.sh </dev/null || echo "[WARN] zram step failed, continuing" >&2
+ZRAM_NO_MENU=1 setsid -w bash /tmp/install_zram.sh </dev/null || exit 1
 
 echo "---- zram configuration finished ----"
 
@@ -855,23 +855,5 @@ else
 	fi
 	rm -f "$tmp"
 fi
-
-# >>> pre_tcpx_path_fix >>>
-# echo_To_bashrc.txt hard-resets PATH; turn it into a prepend (idempotent)
-sed -i 's|^export PATH="/root/anaconda3/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"[[:space:]]*$|export PATH="/root/anaconda3/bin:$PATH"|' ~/.bashrc
-# PATH guard at the very end of ~/.bashrc: keep user tool dirs reachable
-if ! grep -qF 'bashrc_path_guard' ~/.bashrc; then
-	cat >>~/.bashrc <<'GUARD_EOF'
-# >>> bashrc_path_guard >>>
-for _p in "$HOME/.autojump/bin" "$HOME/.fzf/bin" "$HOME/.local/bin" "$HOME/.cargo/bin"; do
-	[ -d "$_p" ] || continue
-	case ":$PATH:" in *":$_p:"*) ;; *) PATH="$PATH:$_p" ;; esac
-done
-unset _p
-export PATH
-# <<< bashrc_path_guard <<<
-GUARD_EOF
-fi
-# <<< pre_tcpx_path_fix <<<
 
 reboot
