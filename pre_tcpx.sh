@@ -906,4 +906,15 @@ fi
 	echo "[$(date -Is)] Containers before reboot"
 	docker ps -a --format '{{.Names}} {{.Status}}' || echo '[WARN] docker ps failed'
 } >>"$docker_setup_log" 2>&1
+
+##################################################
+# Future extensions — execute sequentially
+##################################################
+
+docker_setup_step pre_tcpx_sub1.sh
+docker_setup_step pre_tcpx_sub2.sh
+docker_setup_step pre_tcpx_sub3.sh
+
+##################################################
+
 reboot
