@@ -109,7 +109,7 @@ echo 'export COLORTERM=truecolor' >>~/.bashrc
 apt update
 
 apt install -y sudo
-
+apt install -y jq
 apt-get update
 
 echo "nameserver 8.8.4.4" | tee -a /etc/resolv.conf
@@ -171,35 +171,38 @@ docker_setup_log=$(mktemp /var/log/pre_tcpx-docker.XXXXXX) || docker_setup_log=/
 printf 'Docker setup log: %s\n' "$docker_setup_log"
 
 run_docker_setup() (
-    local script=$1 tmp rc=0
-    shift
-    printf '\n[%s] START %s\n' "$(date -Is)" "$script"
-    tmp=$(mktemp) || return 1
-    trap 'rm -f -- "$tmp"' EXIT
-    if ! curl -fsSL --retry 3 --connect-timeout 15 --max-time 120 \
-        "https://raw.githubusercontent.com/HelloWorldWinning/vps/main/$script" -o "$tmp" ||
-        [[ ! -s $tmp ]]; then
-        echo "[FAIL] download $script"
-        return 1
-    fi
-    bash -n "$tmp" || { echo "[FAIL] syntax $script"; return 1; }
-    bash "$tmp" || rc=$?
-    printf '[EXIT %s] %s\n' "$rc" "$script"
-    if (( $# )); then
-        local name state
-        for name in "$@"; do
-            state=$(docker container inspect -f '{{.State.Status}}' "$name") || state=unknown
-            printf '[CONTAINER] %s %s\n' "$name" "$state"
-            [[ $state == running ]] || rc=1
-        done
-    fi
-    return "$rc"
+	local script=$1 tmp rc=0
+	shift
+	printf '\n[%s] START %s\n' "$(date -Is)" "$script"
+	tmp=$(mktemp) || return 1
+	trap 'rm -f -- "$tmp"' EXIT
+	if ! curl -fsSL --retry 3 --connect-timeout 15 --max-time 120 \
+		"https://raw.githubusercontent.com/HelloWorldWinning/vps/main/$script" -o "$tmp" ||
+		[[ ! -s $tmp ]]; then
+		echo "[FAIL] download $script"
+		return 1
+	fi
+	bash -n "$tmp" || {
+		echo "[FAIL] syntax $script"
+		return 1
+	}
+	bash "$tmp" || rc=$?
+	printf '[EXIT %s] %s\n' "$rc" "$script"
+	if (($#)); then
+		local name state
+		for name in "$@"; do
+			state=$(docker container inspect -f '{{.State.Status}}' "$name") || state=unknown
+			printf '[CONTAINER] %s %s\n' "$name" "$state"
+			[[ $state == running ]] || rc=1
+		done
+	fi
+	return "$rc"
 )
 
 docker_setup_step() {
-    if ! run_docker_setup "$@" >>"$docker_setup_log" 2>&1; then
-        printf '[WARN] %s failed. See %s\n' "$1" "$docker_setup_log" >&2
-    fi
+	if ! run_docker_setup "$@" >>"$docker_setup_log" 2>&1; then
+		printf '[WARN] %s failed. See %s\n' "$1" "$docker_setup_log" >&2
+	fi
 }
 
 docker_setup_step install_docker_compose_v2_claude.sh
@@ -412,14 +415,14 @@ EOF
 
 # Give the daemon time to start. Keep the remaining installers independent.
 {
-    echo "[$(date -Is)] Docker checks before the first service"
-    command -v docker docker-compose || :
-    docker compose version || :
-    for ((attempt=1; attempt<=15; attempt++)); do
-        timeout 5s docker info >/dev/null 2>&1 && break
-        sleep 2
-    done
-    timeout 10s docker version || echo '[WARN] Docker unavailable'
+	echo "[$(date -Is)] Docker checks before the first service"
+	command -v docker docker-compose || :
+	docker compose version || :
+	for ((attempt = 1; attempt <= 15; attempt++)); do
+		timeout 5s docker info >/dev/null 2>&1 && break
+		sleep 2
+	done
+	timeout 10s docker version || echo '[WARN] Docker unavailable'
 } >>"$docker_setup_log" 2>&1
 
 docker_setup_step ss-rust-launch-tcp-only.sh ss-rust-server-tcp
@@ -900,7 +903,7 @@ else
 fi
 
 {
-    echo "[$(date -Is)] Containers before reboot"
-    docker ps -a --format '{{.Names}} {{.Status}}' || echo '[WARN] docker ps failed'
+	echo "[$(date -Is)] Containers before reboot"
+	docker ps -a --format '{{.Names}} {{.Status}}' || echo '[WARN] docker ps failed'
 } >>"$docker_setup_log" 2>&1
 reboot
