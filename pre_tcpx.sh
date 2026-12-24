@@ -4,25 +4,6 @@
 # Description:
 # This script removes any crontab entry tagged with '#install_1112_related_pre_tcpx_sh'
 
-marker="echo_To_bashrc_txt_unique_id"
-
-if grep -qF "$marker" ~/.bashrc; then
-	echo "Marker found in ~/.bashrc. Ignoring."
-else
-	echo "Marker not found in ~/.bashrc. Adding."
-	tmp=$(mktemp)
-	if curl -fsSL https://raw.githubusercontent.com/HelloWorldWinning/vps/main/echo_To_bashrc.txt -o "$tmp"; then
-		{
-			echo "export setup_time_first=\"$(date)\""
-			echo 'export next_payment_date=""'
-			cat "$tmp"
-		} >>~/.bashrc
-	else
-		echo "[FAIL] could not download echo_To_bashrc.txt" >&2
-	fi
-	rm -f "$tmp"
-fi
-
 #################
 #################
 #################
@@ -855,4 +836,24 @@ echo "---- zram configuration finished ----"
 (export XDG_CACHE_HOME=$HOME/.cache/oh-my-posh && export OMP_CACHE_DIR=$HOME/.oh-my-posh/cache) && (curl -s https://raw.githubusercontent.com/HelloWorldWinning/vps/main/ohmyposh.sh | bash -s)
 
 bash <(curl -sL https://raw.githubusercontent.com/HelloWorldWinning/vps/main/tmux_d/tmux_install.sh)
+
+marker="echo_To_bashrc_txt_unique_id"
+
+if grep -qF "$marker" ~/.bashrc; then
+	echo "Marker found in ~/.bashrc. Ignoring."
+else
+	echo "Marker not found in ~/.bashrc. Adding."
+	tmp=$(mktemp)
+	if curl -fsSL https://raw.githubusercontent.com/HelloWorldWinning/vps/main/echo_To_bashrc.txt -o "$tmp"; then
+		{
+			echo "export setup_time_first=\"$(date)\""
+			echo 'export next_payment_date=""'
+			cat "$tmp"
+		} >>~/.bashrc
+	else
+		echo "[FAIL] could not download echo_To_bashrc.txt" >&2
+	fi
+	rm -f "$tmp"
+fi
+
 reboot
